@@ -2,7 +2,7 @@
 ## - A necessidade de certos recursos atuais para movimentar certos meios de negócios ainda é algo atual, por mais que as pessoas usem certos meios de comunicação para se comunicar com os clientes, como Instagram, WhatsApp e Facebook, ainda há uma certa carência de um controle sob os mesmos, aqui a ideia é desenvolver um aplicativo onde o pequeno negócio possa vender, ter contato com o cliente e somar positivamente ao empreendimento no controle e auxilio de funções especificas. Utilizaremos uma pastelaria de bairro real, e desenvolveremos um aplicativo para tal. 
 ## Equipe
 - Ian Enilson dos Santos Silva - @Twenzy15
-- Nome Completo — @usuario-github
+- Leonardo Euler Silva Meneses — @Eulxrs
 - Nome Completo — @usuario-github
 ## Tecnologias
 - Java
