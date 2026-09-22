@@ -3,7 +3,7 @@
 ## Equipe
 - Ian Enilson dos Santos Silva - @Twenzy15
 - Leonardo Euler Silva Meneses — @Eulxrs
-- Nome Completo — @usuario-github
+- Joao Batista Almeida — @joaobatistaalm
 ## Tecnologias
 - Java
 - (banco de dados que vocês escolherem)
