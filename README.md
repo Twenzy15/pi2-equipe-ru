@@ -4,6 +4,7 @@
 - Ian Enilson dos Santos Silva - @Twenzy15
 - Leonardo Euler Silva Meneses — @Eulxrs
 - Joao Batista Almeida — @joaobatistaalm
+- Gabriel de Sousa Gonzaga - @gabrielgonzaga0
 ## Tecnologias
 - Java
 - (banco de dados que vocês escolherem)
