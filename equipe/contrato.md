@@ -20,16 +20,17 @@ Para as próximas duas semanas. Vamos revisar a cada entrega.
 | | |
 ## 5. Como decidimos
 Quando houver discordância, decidimos por:
-( ) consenso ( ) maioria ( ) responsável pela área decide
+(x) consenso ( ) maioria ( ) responsável pela área decide
 ## 6. Nossos combinados
 - Todo trabalho vai para o repositório. Nada fica só no computador de uma
 - Cada um registra seu diário de bordo semanalmente.
-- Prazo interno da equipe: entregamos nossa parte com ___ dias de anteced
+- Prazo interno da equipe: entregamos nossa parte com 3 dias de antecedencia
 em relação ao prazo da disciplina.
 ## 7. Se alguém não entregar
-- Primeiro: conversamos diretamente com a pessoa, em até ___ dias.
+- Primeiro: conversamos diretamente com a pessoa, em até 1 dia.
 - Se não resolver: levamos ao professor antes da próxima entrega,
 e não no fim do semestre.
 ## 8. Assinaturas
+IAN ENILSON DOS SANTOS SILVA
 Todos os integrantes leram e concordam. O commit deste arquivo,
 com os nomes acima, vale como concordância.
