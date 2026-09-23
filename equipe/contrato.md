@@ -32,5 +32,6 @@ em relação ao prazo da disciplina.
 e não no fim do semestre.
 ## 8. Assinaturas
 IAN ENILSON DOS SANTOS SILVA
+
 Todos os integrantes leram e concordam. O commit deste arquivo,
 com os nomes acima, vale como concordância.
