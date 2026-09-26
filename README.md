@@ -6,8 +6,10 @@
 - Joao Batista Almeida — @joaobatistaalm
 - Gabriel de Sousa Gonzaga - @gabrielgonzaga0
 ## Tecnologias
-- Java
-- (banco de dados que vocês escolherem)
+- Javascript
+- Firebase
+- HTML5
+- CSS3
 ## Como executar
 (preencher quando houver código)
 ## Disciplina
