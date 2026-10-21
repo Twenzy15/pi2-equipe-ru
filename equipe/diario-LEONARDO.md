@@ -12,9 +12,9 @@
 - **Próximas atividades:** Participar de uma reunião ao final da aula para definir as atividades da semana seguinte.
 
 ## Semana de 12/10
-**Atividades realizadas:** Participamos de reuniões de nivelamento para balancear o projeto e definir o que deveria vir agora em diante.m
-**Próximas atividades:** Refinar iterativamente o código visando obter melhores resultados.
+- **Atividades realizadas:** Participamos de reuniões de nivelamento para balancear o projeto e definir o que deveria vir agora em diante.m
+- **Próximas atividades:** Refinar iterativamente o código visando obter melhores resultados.
 
 ## Semana de 19/10
-**Atividades realizadas:** Refinamento de código e definição de estratégias visando o open source do projeto.
-**Próximas atividades:** Avançar o projeto e testa-lo com mais um pequeno empreendedor.
+- **Atividades realizadas:** Refinamento de código e definição de estratégias visando o open source do projeto.
+- **Próximas atividades:** Avançar o projeto e testa-lo com mais um pequeno empreendedor.
