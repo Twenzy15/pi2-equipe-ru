@@ -33,7 +33,6 @@ Aplicativo de vendas para pequenos negócios, desenvolvido a partir da realidade
 - `doc/` — documentos e entregas do projeto
 - `equipe/` — contrato e diários da equipe
 - `puml/` — diagramas (casos de uso, classes e sequência)
-- `ROTEIRO.md` — roteiro de apresentação do Checkpoint 3
 
 ## Disciplina
 Projeto Integrador e Prática Profissional II — 2026.2
