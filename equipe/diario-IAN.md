@@ -52,3 +52,13 @@
 - O que fiz: Fiz o modelo lógico, o 01_schema.sql, o 02_carga.sql (MySQL) e o documento de decisões da Entrega 3.
 - Onde travei: -
 - O que vou fazer na próxima semana: Subir os arquivos no repositório da equipe e conferir as 9 verificações
+
+## Semana de 07/12
+- O que fiz: Organizei a aplicação do Checkpoint 3 no repositório da equipe, nas camadas de apresentação, domínio e persistência: tela do cliente, API de pedidos ligada ao MySQL e testes do domínio. Preparei a apresentação do checkpoint, mostrando uma operação completa da tela até o registro no banco e a regra RN03 (forma de pagamento obrigatória).
+- Onde travei: O repositório ainda não tinha a aplicação, só as pastas de documentos e diagramas; precisei conferir arquivo por arquivo o que faltava subir.
+- O que vou fazer na próxima semana: Começar a Entrega 4 pelo painel do dono.
+
+## Semana de 14/12
+- O que fiz: Implementei a Entrega 4: painel do dono para aceitar, despachar, finalizar e cancelar pedidos, tela de relatório de vendas a partir da view vw_relatorio_vendas e chat entre cliente e loja usando a tabela mensagem. A suíte de testes foi de 11 para 30 testes, cobrindo domínio e API, e testei o fluxo completo no meu MySQL local.
+- Onde travei: Esqueci a senha do MySQL (recuperei pelo .env antigo do projeto) e a conexão caiu no erro PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, do caching_sha2_password; corrigi liberando a chave pública na conexão local (allowPublicKeyRetrieval no db.js).
+- O que vou fazer na próxima semana: Revisar a Entrega 4 com a equipe e preparar a apresentação final. O deploy foi avaliado e, por ser um projeto da disciplina, decidi manter rodando local por enquanto.
