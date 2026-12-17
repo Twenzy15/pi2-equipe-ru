@@ -10,4 +10,9 @@ export const pool = mysql.createPool({
   database: process.env.DB_NAME ?? 'venda_digital',
   waitForConnections: true,
   connectionLimit: 5,
+  // MySQL 8 usa caching_sha2_password: na primeira conexão depois de o
+  // servidor subir, ele pede a chave RSA. Em rede local sem TLS o mysql2
+  // bloqueia isso por padrão (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED); aqui a
+  // conexão é com o MySQL da própria máquina, então liberamos.
+  allowPublicKeyRetrieval: true,
 });

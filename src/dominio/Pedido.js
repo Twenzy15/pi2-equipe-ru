@@ -6,7 +6,9 @@ import { ItemPedido } from './ItemPedido.js';
 export const FORMAS_PAGAMENTO = ['pix', 'dinheiro', 'cartao'];
 
 export class Pedido {
-  constructor({ cliente, itens, formaPagamento }) {
+  // Um pedido novo nasce "recebido". O status só é informado ao remontar
+  // um pedido que já existe no banco (painel do dono), nunca pela tela.
+  constructor({ cliente, itens, formaPagamento, status = StatusPedido.RECEBIDO }) {
     // Cliente se identifica só com nome + telefone (sem cadastro).
     // O telefone é guardado só com dígitos (coluna VARCHAR(15), UNIQUE).
     const nome = cliente?.nome?.trim();
@@ -26,10 +28,14 @@ export class Pedido {
       throw new Error('RN03: a forma de pagamento é obrigatória (pix, dinheiro ou cartao).');
     }
 
+    if (!Object.values(StatusPedido).includes(status)) {
+      throw new Error(`Status de pedido inválido: ${status}.`);
+    }
+
     this.cliente = { nome, telefone };
     this.itens = Pedido.#agrupar(itens.map((i) => (i instanceof ItemPedido ? i : new ItemPedido(i))));
     this.formaPagamento = formaPagamento;
-    this.status = StatusPedido.RECEBIDO;
+    this.status = status;
   }
 
   // O mesmo item só pode aparecer uma vez no pedido (PK de item_pedido = id_pedido + id_item),
@@ -50,16 +56,28 @@ export class Pedido {
     return Math.round(soma * 100) / 100;
   }
 
+  // Fluxo do painel do dono:
+  // recebido -> aceito -> despachado -> finalizado
+  // recebido/aceito -> cancelado (depois de despachado, não cancela mais)
+  // Só pedido finalizado entra no relatório (vw_relatorio_vendas).
   aceitar() {
-    this.#mudarStatus(StatusPedido.RECEBIDO, StatusPedido.ACEITO);
+    this.#mudarStatus([StatusPedido.RECEBIDO], StatusPedido.ACEITO);
   }
 
   despachar() {
-    this.#mudarStatus(StatusPedido.ACEITO, StatusPedido.DESPACHADO);
+    this.#mudarStatus([StatusPedido.ACEITO], StatusPedido.DESPACHADO);
   }
 
-  #mudarStatus(esperado, novo) {
-    if (this.status !== esperado) {
+  finalizar() {
+    this.#mudarStatus([StatusPedido.DESPACHADO], StatusPedido.FINALIZADO);
+  }
+
+  cancelar() {
+    this.#mudarStatus([StatusPedido.RECEBIDO, StatusPedido.ACEITO], StatusPedido.CANCELADO);
+  }
+
+  #mudarStatus(esperados, novo) {
+    if (!esperados.includes(this.status)) {
       throw new Error(`Não é possível ir de ${this.status} para ${novo}.`);
     }
     this.status = novo;

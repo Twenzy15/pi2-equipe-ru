@@ -24,6 +24,23 @@
   :focus-visible { outline:3px solid var(--ouro); outline-offset:2px; }
   .total { display:flex; justify-content:space-between; font-size:1.3rem; margin:24px 0 14px; font-weight:bold; }
   button.enviar { width:100%; padding:14px; font-size:1.05rem; font-weight:bold; background:var(--brasa); color:#fff; border:0; border-radius:10px; cursor:pointer; }
+  .acompanhar { margin-top:44px; padding-top:22px; border-top:1px solid var(--linha); }
+  .acompanhar h2 { font-size:1.35rem; margin:0 0 4px; }
+  .acompanhar p { color:var(--suave); margin:0 0 6px; }
+  .acompanhar button { margin-top:16px; width:100%; padding:12px; font-size:1rem; font-weight:bold; background:transparent; color:var(--tinta); border:1.5px solid var(--tinta); border-radius:10px; cursor:pointer; }
+  .conversa { margin-top:26px; display:none; }
+  .conversa.aberta { display:block; }
+  .conversa h2 { font-size:1.35rem; margin:0 0 4px; }
+  .conversa .status { color:var(--suave); font-family: system-ui, sans-serif; font-size:.92rem; margin-bottom:12px; }
+  .mensagens { display:flex; flex-direction:column; gap:8px; max-height:340px; overflow-y:auto; padding:4px 0; font-family: system-ui, sans-serif; }
+  .balao { max-width:78%; padding:8px 12px; border-radius:14px; font-size:.95rem; white-space:pre-wrap; word-break:break-word; }
+  .balao small { display:block; color:var(--suave); font-size:.72rem; margin-top:3px; }
+  .balao.cliente { align-self:flex-end; background:var(--brasa); color:#fff; }
+  .balao.cliente small { color:#ffd9d4; }
+  .balao.responsavel { align-self:flex-start; background:var(--linha); }
+  .enviar-msg { display:flex; gap:8px; margin-top:12px; }
+  .enviar-msg input { flex:1; }
+  .enviar-msg button { padding:11px 18px; border-radius:10px; border:0; background:var(--brasa); color:#fff; font-weight:bold; cursor:pointer; font-size:1rem; }
   #msg { margin-top:16px; padding:12px; border-radius:8px; font-family: system-ui, sans-serif; display:none; }
   #msg.ok { display:block; background:#e3f3e5; color:#1d5a2a; }
   #msg.erro { display:block; background:#fbe4e2; color:#8a1f17; }
@@ -51,6 +68,27 @@
   <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
   <button class="enviar" id="enviar">Enviar pedido</button>
   <div id="msg" role="status"></div>
+
+  <section class="conversa" id="conversa" aria-label="Conversa com a loja">
+    <h2 id="conversa-titulo">Conversa com a loja</h2>
+    <div class="status" id="conversa-status"></div>
+    <div class="mensagens" id="mensagens"></div>
+    <div class="enviar-msg" id="enviar-msg">
+      <input id="texto-msg" maxlength="500" placeholder="Falar com a loja…"
+        onkeydown="if (event.key === 'Enter') enviarMensagem()">
+      <button type="button" onclick="enviarMensagem()">Enviar</button>
+    </div>
+  </section>
+
+  <section class="acompanhar">
+    <h2>Já fez um pedido?</h2>
+    <p>Volte pra conversa dele com o número do pedido e o telefone que você usou.</p>
+    <label for="acomp-numero">Número do pedido</label>
+    <input id="acomp-numero" inputmode="numeric" placeholder="Ex.: 12">
+    <label for="acomp-telefone">Seu telefone</label>
+    <input id="acomp-telefone" type="tel" autocomplete="tel" placeholder="83 9 0000-0000">
+    <button type="button" onclick="acompanhar()">Abrir conversa</button>
+  </section>
 </main>
 
 <script>
@@ -95,9 +133,85 @@
     const dados = await r.json();
     msg.className = r.ok ? 'ok' : 'erro';
     msg.textContent = r.ok
-      ? `Pedido #${dados.id} enviado! Total ${brl(dados.total)}.`
+      ? `Pedido #${dados.id} enviado! Total ${brl(dados.total)}. A conversa com a loja abriu aqui embaixo.`
       : dados.erro;
+    if (r.ok) abrirConversa(dados.id, corpo.cliente.telefone);
   });
+
+  // ---- Conversa com a loja ----
+  let conversa = null; // { id, telefone }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const ROTULO_STATUS = {
+    recebido: 'Recebido — aguardando a loja aceitar',
+    aceito: 'Aceito — a loja está preparando',
+    despachado: 'Despachado — saiu pra entrega',
+    finalizado: 'Finalizado — conversa encerrada',
+    cancelado: 'Cancelado — conversa encerrada',
+  };
+
+  function acompanhar() {
+    const id = Number(document.getElementById('acomp-numero').value);
+    const telefone = document.getElementById('acomp-telefone').value;
+    if (!id || !telefone.trim()) {
+      alert('Informe o número do pedido e o telefone.');
+      return;
+    }
+    abrirConversa(id, telefone);
+  }
+
+  async function abrirConversa(id, telefone) {
+    conversa = { id, telefone };
+    document.getElementById('conversa').classList.add('aberta');
+    document.getElementById('conversa-titulo').textContent = `Conversa do pedido #${id}`;
+    await carregarMensagens();
+    document.getElementById('conversa').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  async function carregarMensagens() {
+    if (!conversa) return;
+    try {
+      const r = await fetch(`/api/pedidos/${conversa.id}/mensagens?telefone=${encodeURIComponent(conversa.telefone)}`);
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Erro ao carregar a conversa.');
+      document.getElementById('conversa-status').textContent =
+        ROTULO_STATUS[dados.pedido.status] ?? dados.pedido.status;
+      const encerrada = dados.pedido.status === 'finalizado' || dados.pedido.status === 'cancelado';
+      document.getElementById('enviar-msg').style.display = encerrada ? 'none' : 'flex';
+      const caixa = document.getElementById('mensagens');
+      caixa.innerHTML = dados.mensagens.length === 0
+        ? '<p style="color:var(--suave)">Nenhuma mensagem ainda.</p>'
+        : dados.mensagens.map(m => `
+          <div class="balao ${esc(m.autor)}">${esc(m.texto)}
+            <small>${m.autor === 'cliente' ? 'Você' : 'Loja'} ·
+            ${new Date(m.enviada_em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small>
+          </div>`).join('');
+      caixa.scrollTop = caixa.scrollHeight;
+    } catch (err) {
+      document.getElementById('conversa-status').textContent = err.message;
+    }
+  }
+
+  async function enviarMensagem() {
+    const campo = document.getElementById('texto-msg');
+    const texto = campo.value.trim();
+    if (!texto || !conversa) return;
+    try {
+      const r = await fetch(`/api/pedidos/${conversa.id}/mensagens`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telefone: conversa.telefone, texto }),
+      });
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Não foi possível enviar.');
+      campo.value = '';
+      await carregarMensagens();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  setInterval(carregarMensagens, 5000);
 
   carregarCardapio();
 </script>

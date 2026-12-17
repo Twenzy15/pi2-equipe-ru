@@ -72,3 +72,53 @@ test('não permite despachar um pedido que ainda não foi aceito', () => {
   const p = new Pedido({ cliente, itens, formaPagamento: 'cartao' });
   assert.throws(() => p.despachar(), /Não é possível/);
 });
+
+test('fluxo completo do dono: recebido -> aceito -> despachado -> finalizado', () => {
+  const p = new Pedido({ cliente, itens, formaPagamento: 'pix' });
+  p.aceitar();
+  p.despachar();
+  p.finalizar();
+  assert.equal(p.status, 'finalizado');
+});
+
+test('não permite finalizar um pedido que ainda não foi despachado', () => {
+  const p = new Pedido({ cliente, itens, formaPagamento: 'pix' });
+  assert.throws(() => p.finalizar(), /Não é possível/);
+  p.aceitar();
+  assert.throws(() => p.finalizar(), /Não é possível/);
+});
+
+test('dono pode cancelar pedido recebido ou aceito', () => {
+  const recebido = new Pedido({ cliente, itens, formaPagamento: 'pix' });
+  recebido.cancelar();
+  assert.equal(recebido.status, 'cancelado');
+
+  const aceito = new Pedido({ cliente, itens, formaPagamento: 'pix' });
+  aceito.aceitar();
+  aceito.cancelar();
+  assert.equal(aceito.status, 'cancelado');
+});
+
+test('não permite cancelar pedido já despachado, finalizado ou cancelado', () => {
+  const p = new Pedido({ cliente, itens, formaPagamento: 'pix' });
+  p.aceitar();
+  p.despachar();
+  assert.throws(() => p.cancelar(), /Não é possível/);
+  p.finalizar();
+  assert.throws(() => p.cancelar(), /Não é possível/);
+  assert.throws(() => p.aceitar(), /Não é possível/);
+});
+
+test('pedido remontado do banco mantém o status salvo', () => {
+  const p = new Pedido({ cliente, itens, formaPagamento: 'pix', status: 'aceito' });
+  assert.equal(p.status, 'aceito');
+  p.despachar();
+  assert.equal(p.status, 'despachado');
+});
+
+test('status fora da lista do banco é recusado ao remontar', () => {
+  assert.throws(
+    () => new Pedido({ cliente, itens, formaPagamento: 'pix', status: 'entregue' }),
+    /Status de pedido inválido/
+  );
+});

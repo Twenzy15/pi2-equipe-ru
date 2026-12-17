@@ -1,8 +1,8 @@
 {
   "name": "venda-digital",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
-  "description": "VENDA DIGITAL - Projeto Integrador II (Checkpoint 3)",
+  "description": "VENDA DIGITAL - Projeto Integrador II (Entrega 4)",
   "scripts": {
     "start": "node src/apresentacao/server.js",
     "test": "node --test test/*.test.js"

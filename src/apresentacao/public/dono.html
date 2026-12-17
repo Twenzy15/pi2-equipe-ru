@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do dono — pedidos</title>
+<style>
+  :root { --tinta:#1f2a24; --ouro:#e8a200; --brasa:#c8372d; --fundo:#ffffff; --linha:#e4e1d8; --suave:#6b7268; --cartao:#faf9f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --tinta:#f1efe8; --fundo:#171b18; --linha:#2c342e; --suave:#9aa397; --cartao:#1e2420; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:var(--fundo); color:var(--tinta); line-height:1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; border-bottom: 4px solid var(--ouro); display:inline-block; padding-bottom:4px; }
+  p.sub { color: var(--suave); margin: 8px 0 20px; }
+  nav.abas { display:flex; gap:18px; margin-bottom:22px; font-family: system-ui, sans-serif; }
+  nav.abas a { color:var(--suave); text-decoration:none; padding-bottom:3px; }
+  nav.abas a.atual { color:var(--tinta); font-weight:bold; border-bottom:3px solid var(--brasa); }
+  .filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; font-family: system-ui, sans-serif; }
+  .filtros button { padding:7px 14px; border-radius:999px; border:1.5px solid var(--linha); background:transparent; color:var(--tinta); cursor:pointer; font-size:.92rem; }
+  .filtros button.ativo { border-color:var(--tinta); background:var(--tinta); color:var(--fundo); font-weight:bold; }
+  .pedido { background:var(--cartao); border:1px solid var(--linha); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  .pedido .topo { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; }
+  .pedido .num { font-size:1.25rem; font-weight:bold; }
+  .pedido .quando { color:var(--suave); font-family: system-ui, sans-serif; font-size:.88rem; }
+  .selo { font-family: system-ui, sans-serif; font-size:.78rem; font-weight:bold; text-transform:uppercase; letter-spacing:.04em; padding:3px 10px; border-radius:999px; border:1.5px solid var(--suave); color:var(--suave); }
+  .selo.recebido { border-color:var(--brasa); color:var(--brasa); }
+  .selo.aceito { border-color:var(--ouro); color:#9a6b00; }
+  .selo.despachado { border-color:#2d6fc8; color:#2d6fc8; }
+  .selo.finalizado { border-color:#2e7d3a; color:#2e7d3a; }
+  .cliente { margin-top:6px; }
+  .cliente a { color:inherit; }
+  .itens { margin:10px 0 0; padding:0; list-style:none; font-family: system-ui, sans-serif; font-size:.95rem; }
+  .itens li { display:flex; justify-content:space-between; gap:12px; padding:3px 0; }
+  .itens .qtd { color:var(--suave); }
+  .rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--linha); }
+  .total { font-size:1.15rem; font-weight:bold; }
+  .pagamento { color:var(--suave); font-family: system-ui, sans-serif; font-size:.9rem; text-transform:capitalize; }
+  .acoes { display:flex; gap:8px; font-family: system-ui, sans-serif; }
+  .acoes button { padding:10px 18px; border-radius:10px; border:0; cursor:pointer; font-size:.98rem; font-weight:bold; }
+  .acoes button.principal { background:var(--brasa); color:#fff; }
+  .acoes button.cancelar { background:transparent; border:1.5px solid var(--linha); color:var(--suave); }
+  .acoes button:disabled { opacity:.5; cursor:wait; }
+  :focus-visible { outline:3px solid var(--ouro); outline-offset:2px; }
+  #msg { margin-bottom:16px; padding:12px; border-radius:8px; font-family: system-ui, sans-serif; display:none; }
+  #msg.erro { display:block; background:#fbe4e2; color:#8a1f17; }
+  .conversa { background:var(--cartao); border:1.5px solid var(--ouro); border-radius:12px; padding:16px 18px; margin-bottom:18px; display:none; }
+  .conversa.aberta { display:block; }
+  .conversa h2 { margin:0 0 10px; font-size:1.2rem; display:flex; justify-content:space-between; align-items:center; }
+  .conversa h2 button { background:transparent; border:0; font-size:1.1rem; cursor:pointer; color:var(--suave); }
+  .mensagens { max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px 0; font-family: system-ui, sans-serif; }
+  .balao { max-width:78%; padding:8px 12px; border-radius:14px; font-size:.95rem; white-space:pre-wrap; word-break:break-word; }
+  .balao small { display:block; color:var(--suave); font-size:.72rem; margin-top:3px; }
+  .balao.cliente { align-self:flex-start; background:var(--linha); }
+  .balao.responsavel { align-self:flex-end; background:var(--brasa); color:#fff; }
+  .balao.responsavel small { color:#ffd9d4; }
+  .enviar-msg { display:flex; gap:8px; margin-top:12px; }
+  .enviar-msg input { flex:1; padding:11px; font-size:1rem; border:1.5px solid var(--linha); border-radius:10px; background:transparent; color:var(--tinta); }
+  .enviar-msg button { padding:11px 18px; border-radius:10px; border:0; background:var(--brasa); color:#fff; font-weight:bold; cursor:pointer; }
+  .acoes button.conversar { background:transparent; border:1.5px solid var(--ouro); color:var(--tinta); }
+  .vazio { color:var(--suave); text-align:center; padding:40px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel do dono</h1>
+  <p class="sub">Pedidos na ordem da fila: quem chegou primeiro, primeiro. A tela atualiza sozinha a cada 10 segundos.</p>
+
+  <nav class="abas">
+    <a href="dono.html" class="atual">Pedidos</a>
+    <a href="relatorio.html">Relatório</a>
+  </nav>
+
+  <div id="msg" role="status"></div>
+  <nav class="filtros" id="filtros" aria-label="Filtrar por status"></nav>
+  <section class="conversa" id="conversa" aria-label="Conversa do pedido">
+    <h2><span id="conversa-titulo"></span>
+      <button type="button" onclick="fecharConversa()" aria-label="Fechar conversa">✕</button></h2>
+    <div class="mensagens" id="mensagens"></div>
+    <div class="enviar-msg">
+      <input id="texto-msg" maxlength="500" placeholder="Responder ao cliente…"
+        onkeydown="if (event.key === 'Enter') enviarMensagem()">
+      <button type="button" onclick="enviarMensagem()">Enviar</button>
+    </div>
+  </section>
+  <section id="lista" aria-label="Pedidos"></section>
+</main>
+
+<script>
+  const STATUS = [
+    { valor: 'todos',      rotulo: 'Todos' },
+    { valor: 'recebido',   rotulo: 'Recebidos' },
+    { valor: 'aceito',     rotulo: 'Aceitos' },
+    { valor: 'despachado', rotulo: 'Despachados' },
+    { valor: 'finalizado', rotulo: 'Finalizados' },
+    { valor: 'cancelado',  rotulo: 'Cancelados' },
+  ];
+  // Botão principal de cada status (a regra de verdade fica no domínio)
+  const PROXIMA_ACAO = {
+    recebido:   { acao: 'aceitar',   rotulo: 'Aceitar pedido' },
+    aceito:     { acao: 'despachar', rotulo: 'Despachar' },
+    despachado: { acao: 'finalizar', rotulo: 'Finalizar' },
+  };
+
+  let pedidos = [];
+  let filtro = 'todos';
+  const brl = (n) => Number(n).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  // Nome/telefone vêm do cliente: nunca jogar direto no HTML.
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+  function formatarTelefone(t) {
+    const d = String(t).replace(/\D/g, '');
+    if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+    return t;
+  }
+
+  function mostrarErro(texto) {
+    const msg = document.getElementById('msg');
+    msg.className = texto ? 'erro' : '';
+    msg.textContent = texto ?? '';
+  }
+
+  function desenharFiltros() {
+    document.getElementById('filtros').innerHTML = STATUS.map(s => {
+      const qtd = s.valor === 'todos' ? pedidos.length
+        : pedidos.filter(p => p.status === s.valor).length;
+      return `<button type="button" class="${filtro === s.valor ? 'ativo' : ''}"
+        onclick="filtrar('${s.valor}')">${s.rotulo} (${qtd})</button>`;
+    }).join('');
+  }
+
+  function filtrar(valor) { filtro = valor; desenhar(); }
+
+  function desenhar() {
+    desenharFiltros();
+    const visiveis = filtro === 'todos' ? pedidos : pedidos.filter(p => p.status === filtro);
+    const lista = document.getElementById('lista');
+    if (visiveis.length === 0) {
+      lista.innerHTML = '<p class="vazio">Nenhum pedido por aqui.</p>';
+      return;
+    }
+    lista.innerHTML = visiveis.map(p => {
+      const proxima = PROXIMA_ACAO[p.status];
+      const podeCancelar = p.status === 'recebido' || p.status === 'aceito';
+      const quando = new Date(p.data_hora).toLocaleString('pt-BR',
+        { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+      return `
+      <article class="pedido">
+        <div class="topo">
+          <span class="num">Pedido #${p.id}</span>
+          <span class="selo ${esc(p.status)}">${esc(p.status)}</span>
+          <span class="quando">${quando}</span>
+        </div>
+        <div class="cliente"><b>${esc(p.cliente)}</b> ·
+          <a href="tel:+55${esc(String(p.telefone).replace(/\D/g,''))}">${esc(formatarTelefone(p.telefone))}</a>
+        </div>
+        <ul class="itens">
+          ${p.itens.map(i => `<li>
+            <span><span class="qtd">${i.quantidade}×</span> ${esc(i.nome)}</span>
+            <span>${brl(i.quantidade * i.preco_unitario)}</span>
+          </li>`).join('')}
+        </ul>
+        <div class="rodape">
+          <span><span class="total">${brl(p.total)}</span>
+            <span class="pagamento">· ${esc(p.forma_pagamento === 'cartao' ? 'cartão' : p.forma_pagamento)}</span></span>
+          <span class="acoes">
+            ${proxima ? `<button type="button" class="conversar" onclick="abrirConversa(${p.id})">Conversa</button>` : ''}
+            ${podeCancelar ? `<button type="button" class="cancelar" onclick="agir(${p.id}, 'cancelar', this)">Cancelar</button>` : ''}
+            ${proxima ? `<button type="button" class="principal" onclick="agir(${p.id}, '${proxima.acao}', this)">${proxima.rotulo}</button>` : ''}
+          </span>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  async function carregar() {
+    try {
+      const r = await fetch('/api/dono/pedidos');
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Erro ao carregar os pedidos.');
+      pedidos = dados;
+      mostrarErro(null);
+      desenhar();
+    } catch (err) {
+      mostrarErro(err.message);
+    }
+  }
+
+  async function agir(id, acao, botao) {
+    if (acao === 'cancelar' && !confirm(`Cancelar o pedido #${id}?`)) return;
+    botao.disabled = true;
+    try {
+      const r = await fetch(`/api/dono/pedidos/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao }),
+      });
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Não foi possível atualizar o pedido.');
+      await carregar();
+    } catch (err) {
+      mostrarErro(err.message);
+      botao.disabled = false;
+      carregar(); // o status pode ter mudado por outra pessoa
+    }
+  }
+
+  // ---- Conversa com o cliente ----
+  let conversaPedidoId = null;
+
+  async function abrirConversa(id) {
+    conversaPedidoId = id;
+    document.getElementById('conversa').classList.add('aberta');
+    document.getElementById('conversa-titulo').textContent = `Conversa do pedido #${id}`;
+    await carregarMensagens();
+    document.getElementById('texto-msg').focus();
+    document.getElementById('conversa').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  function fecharConversa() {
+    conversaPedidoId = null;
+    document.getElementById('conversa').classList.remove('aberta');
+  }
+
+  async function carregarMensagens() {
+    if (conversaPedidoId === null) return;
+    try {
+      const r = await fetch(`/api/dono/pedidos/${conversaPedidoId}/mensagens`);
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Erro ao carregar a conversa.');
+      const caixa = document.getElementById('mensagens');
+      caixa.innerHTML = dados.mensagens.length === 0
+        ? '<p class="vazio">Nenhuma mensagem ainda. Manda um oi pro cliente.</p>'
+        : dados.mensagens.map(m => `
+          <div class="balao ${esc(m.autor)}">${esc(m.texto)}
+            <small>${m.autor === 'cliente' ? esc(dados.pedido.cliente) : 'Você'} ·
+            ${new Date(m.enviada_em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small>
+          </div>`).join('');
+      caixa.scrollTop = caixa.scrollHeight;
+    } catch (err) {
+      mostrarErro(err.message);
+    }
+  }
+
+  async function enviarMensagem() {
+    const campo = document.getElementById('texto-msg');
+    const texto = campo.value.trim();
+    if (!texto || conversaPedidoId === null) return;
+    try {
+      const r = await fetch(`/api/dono/pedidos/${conversaPedidoId}/mensagens`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto }),
+      });
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Não foi possível enviar.');
+      campo.value = '';
+      await carregarMensagens();
+    } catch (err) {
+      mostrarErro(err.message);
+    }
+  }
+
+  carregar();
+  setInterval(carregar, 10000);
+  setInterval(carregarMensagens, 5000);
+</script>
+</body>
+</html>

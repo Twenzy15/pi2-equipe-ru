@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de vendas</title>
+<style>
+  :root { --tinta:#1f2a24; --ouro:#e8a200; --brasa:#c8372d; --fundo:#ffffff; --linha:#e4e1d8; --suave:#6b7268; --cartao:#faf9f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --tinta:#f1efe8; --fundo:#171b18; --linha:#2c342e; --suave:#9aa397; --cartao:#1e2420; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:var(--fundo); color:var(--tinta); line-height:1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; border-bottom: 4px solid var(--ouro); display:inline-block; padding-bottom:4px; }
+  p.sub { color: var(--suave); margin: 8px 0 20px; }
+  nav.abas { display:flex; gap:18px; margin-bottom:22px; font-family: system-ui, sans-serif; }
+  nav.abas a { color:var(--suave); text-decoration:none; padding-bottom:3px; }
+  nav.abas a.atual { color:var(--tinta); font-weight:bold; border-bottom:3px solid var(--brasa); }
+  .periodos { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; font-family: system-ui, sans-serif; }
+  .periodos button { padding:7px 14px; border-radius:999px; border:1.5px solid var(--linha); background:transparent; color:var(--tinta); cursor:pointer; font-size:.92rem; }
+  .periodos button.ativo { border-color:var(--tinta); background:var(--tinta); color:var(--fundo); font-weight:bold; }
+  .resumo { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:26px; }
+  .cartao { background:var(--cartao); border:1px solid var(--linha); border-radius:12px; padding:16px 18px; }
+  .cartao .rotulo { font-family: system-ui, sans-serif; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); }
+  .cartao .valor { font-size:1.7rem; font-weight:bold; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; font-family: system-ui, sans-serif; font-size:.95rem; }
+  th, td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--linha); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--suave); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+  .barra { height:10px; border-radius:5px; background:var(--ouro); min-width:2px; }
+  td.grafico { width:34%; }
+  :focus-visible { outline:3px solid var(--ouro); outline-offset:2px; }
+  #msg { margin-bottom:16px; padding:12px; border-radius:8px; font-family: system-ui, sans-serif; display:none; }
+  #msg.erro { display:block; background:#fbe4e2; color:#8a1f17; }
+  .vazio { color:var(--suave); text-align:center; padding:36px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Relatório de vendas</h1>
+  <p class="sub">Só entram pedidos <b>finalizados</b> no painel — é a view <code>vw_relatorio_vendas</code> da Entrega 3.</p>
+
+  <nav class="abas">
+    <a href="dono.html">Pedidos</a>
+    <a href="relatorio.html" class="atual">Relatório</a>
+  </nav>
+
+  <div id="msg" role="status"></div>
+  <div class="periodos" id="periodos"></div>
+  <section class="resumo" id="resumo"></section>
+  <section id="tabela"></section>
+</main>
+
+<script>
+  const PERIODOS = [
+    { dias: 7,   rotulo: '7 dias' },
+    { dias: 30,  rotulo: '30 dias' },
+    { dias: 90,  rotulo: '90 dias' },
+    { dias: 365, rotulo: '1 ano' },
+  ];
+  let periodo = 30;
+  const brl = (n) => Number(n).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  // "2026-12-17" -> "17/12/2026" sem passar por Date (fuso não muda o dia)
+  const dataBr = (iso) => iso.split('-').reverse().join('/');
+
+  function desenharPeriodos() {
+    document.getElementById('periodos').innerHTML = PERIODOS.map(p =>
+      `<button type="button" class="${periodo === p.dias ? 'ativo' : ''}"
+        onclick="mudarPeriodo(${p.dias})">${p.rotulo}</button>`).join('');
+  }
+
+  function mudarPeriodo(dias) { periodo = dias; carregar(); }
+
+  async function carregar() {
+    desenharPeriodos();
+    const msg = document.getElementById('msg');
+    try {
+      const r = await fetch(`/api/dono/relatorio?dias=${periodo}`);
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro ?? 'Erro ao carregar o relatório.');
+      msg.className = ''; msg.textContent = '';
+
+      const { resumo, porDia } = dados;
+      document.getElementById('resumo').innerHTML = `
+        <div class="cartao"><div class="rotulo">Total vendido</div>
+          <div class="valor">${brl(resumo.totalVendido)}</div></div>
+        <div class="cartao"><div class="rotulo">Pedidos finalizados</div>
+          <div class="valor">${resumo.totalPedidos}</div></div>
+        <div class="cartao"><div class="rotulo">Ticket médio</div>
+          <div class="valor">${brl(resumo.ticketMedio)}</div></div>`;
+
+      if (porDia.length === 0) {
+        document.getElementById('tabela').innerHTML =
+          '<p class="vazio">Nenhuma venda finalizada nesse período ainda.<br>Finalize um pedido no painel e ele aparece aqui.</p>';
+        return;
+      }
+      const maior = Math.max(...porDia.map(d => d.total_vendido));
+      document.getElementById('tabela').innerHTML = `
+        <table>
+          <thead><tr><th>Dia</th><th></th><th>Pedidos</th><th>Total</th><th>Ticket médio</th></tr></thead>
+          <tbody>
+            ${porDia.map(d => `<tr>
+              <td>${dataBr(d.dia)}</td>
+              <td class="grafico"><div class="barra" style="width:${maior ? (d.total_vendido / maior * 100) : 0}%"></div></td>
+              <td>${d.qtd_pedidos}</td>
+              <td>${brl(d.total_vendido)}</td>
+              <td>${brl(d.qtd_pedidos ? d.total_vendido / d.qtd_pedidos : 0)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch (err) {
+      msg.className = 'erro';
+      msg.textContent = err.message;
+    }
+  }
+
+  carregar();
+</script>
+</body>
+</html>
