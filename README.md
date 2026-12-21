@@ -60,3 +60,18 @@ reaberta depois com número do pedido + telefone, sem cadastro. O dono
 responde pelo botão **Conversa** no painel. As telas atualizam a conversa a
 cada 5 segundos. Quando o pedido é finalizado ou cancelado, a conversa é
 apagada e não aceita mais mensagens.
+
+## O que falta
+
+A Entrega 4 (acompanhamento da implementação) está concluída: o núcleo do
+sistema está implementado e descrito neste README — cardápio do dia, pedidos
+com código de acompanhamento, painel do dono com avanço de status, chat por
+pedido, relatório de vendas, banco MySQL e testes automatizados.
+
+Para a Entrega 5 (final), restam:
+
+- Publicação do sistema em produção (deploy)
+- Documentação final do projeto
+- Autenticação/login (hoje as telas são abertas)
+- Atualização em tempo real (hoje é preciso recarregar a página)
+- Paginação no relatório de vendas
